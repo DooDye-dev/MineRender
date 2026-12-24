@@ -1,0 +1,24 @@
+*.idea/
+
+node_modules/
+dist/
+docs/
+packages/minerender/reference/api/
+packages/minerender/reference/.vitepress/cache/
+
+# yarn 4 (nodeLinker: node-modules)
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/plugins
+.pnp.*
+yarn-error.log
+
+# npm lockfile must not come back - this repo is yarn 4 only
+package-lock.json
+
+# wrangler local state
+.wrangler/
+
+# rendered announcement video
+apps/site/.video/

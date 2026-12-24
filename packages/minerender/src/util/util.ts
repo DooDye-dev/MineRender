@@ -1,0 +1,74 @@
+// Node ESM needs the explicit .js extension for the CommonJS hash module.
+import MD5 from "crypto-js/md5.js";
+import { Vector3 } from "three";
+
+export const changeEvent = { type: 'change' as const };
+
+export type Maybe<T> = T | undefined;
+
+// MD5 runs in both environments without pulling Node's crypto into the browser graph.
+export function md5(str: string): string {
+    return MD5(str).toString();
+}
+
+export function base64encode(str: string): string {
+    if (typeof btoa !== "undefined") {
+        return btoa(str);
+    }
+    return Buffer.from(str).toString("base64");
+}
+
+export function base64decode(str: string): string {
+    if (typeof atob !== "undefined") {
+        return atob(str);
+    }
+    return Buffer.from(str, "base64").toString("ascii");
+}
+
+export function toRadians(degrees: number): number {
+    return degrees * Math.PI / 180;
+}
+
+export function toDegrees(radians: number): number {
+    return radians * 180 / Math.PI;
+}
+
+/** Resolves after a delay in milliseconds. */
+export async function sleep(timeout: number): Promise<void> {
+    return new Promise(resolve => {
+        setTimeout(() => resolve(), timeout);
+    });
+}
+
+/**
+ * Yields to the next macrotask without timer clamping when the platform supports it.
+ * Not `scheduler.yield()`: Chrome runs its continuations ahead of rendering, so chained yields delay frames.
+ */
+export function yieldToEventLoop(): Promise<void> {
+    return new Promise(resolve => {
+        if (typeof MessageChannel !== "undefined") {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => {
+                channel.port1.close();
+                channel.port2.close();
+                resolve();
+            };
+            channel.port2.postMessage(undefined);
+        } else {
+            setTimeout(resolve, 0);
+        }
+    });
+}
+
+/** Reduces an angle modulo 360, retaining a negative sign for negative inputs. */
+export function clampRotationDegrees(deg: number): number {
+    return deg % 360;
+}
+
+export function isVector3(obj: any): obj is Vector3 {
+    return (<Vector3>obj).isVector3;
+}
+
+export type DeepPartial<T> = {
+    [P in keyof T]?: DeepPartial<T[P]>;
+};
