@@ -4,6 +4,7 @@
   "description": "MineRender scene editor",
   "scripts": {
     "build": "node ./build.mjs",
+    "build:standalone": "node ./build-standalone.mjs",
     "typecheck": "tsc --noEmit",
     "bundle": "node ./build.mjs",
     "dev": "node ./build.mjs --serve",
