@@ -43,6 +43,19 @@ opaque origin (`null`), for example with `Access-Control-Allow-Origin: *`.
 
 Changing the URL's `#scene` fragment replaces the displayed scene.
 
+## Mod assets
+
+The `mods` parameter loads mod JAR archives as asset sources before the scene is
+rendered, so scene objects can use modded block, item, and entity IDs. It accepts
+a comma-separated list of HTTPS URLs and works with every scene source:
+
+`?block=create:brass_block&mods=https%3A%2F%2Fcdn.example%2Fcreate.jar`
+
+Each URL is fetched without credentials and must allow CORS from the embed host.
+Successful loads are cached; failed loads are retried on the next attempt. JARs
+larger than 64 MiB are rejected. In an HTML attribute, write `&amp;` between
+parameters.
+
 ## View options
 
 Camera coordinates use scene units: one Minecraft block is 16 units. For camera

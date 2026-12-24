@@ -14,6 +14,8 @@ export interface EmbedRequest {
     source: { kind: "scene"; scene: SceneDocument } | { kind: "inline"; value: string } | { kind: "remote"; url: string };
     view: EmbedView;
     minecraftVersion?: string;
+    /** HTTPS URLs of mod JAR archives to register as asset sources before loading the scene. */
+    mods?: string[];
 }
 
 const VIEW_PARAMS = ["controls", "controls.zoom", "controls.rotate", "controls.pan", "autorotate", "background",
@@ -48,14 +50,20 @@ function minecraftVersion(value: string): string {
     return value;
 }
 
-function httpsUrl(value: string): string {
+function httpsUrl(value: string, name = "src"): string {
     let url: URL;
     try { url = new URL(value); }
-    catch { throw new Error("src: expected an HTTPS URL"); }
+    catch { throw new Error(`${name}: expected an HTTPS URL`); }
     if (url.protocol !== "https:" || url.username || url.password || !value.startsWith("https://")) {
-        throw new Error("src: expected an HTTPS URL without credentials");
+        throw new Error(`${name}: expected an HTTPS URL without credentials`);
     }
     return url.href;
+}
+
+function modList(value: string): string[] {
+    const parts = value.split(",").map(part => part.trim());
+    if (parts.some(part => !part)) throw new Error("mods: expected comma-separated HTTPS URLs");
+    return parts.map(part => httpsUrl(part, "mods"));
 }
 
 export function parseEmbedUrl(url: URL): EmbedRequest {
@@ -64,7 +72,7 @@ export function parseEmbedUrl(url: URL): EmbedRequest {
     const hash = new URLSearchParams(url.hash.slice(1));
     uniqueParams(hash);
     for (const key of hash.keys()) if (key !== "scene") throw new Error(`${key}: unsupported fragment parameter`);
-    const allowed = [...SHORTHAND_TYPES, "src", ...CONTENT_MODIFIERS, ...VIEW_PARAMS];
+    const allowed = [...SHORTHAND_TYPES, "src", "mods", ...CONTENT_MODIFIERS, ...VIEW_PARAMS];
     for (const key of params.keys()) if (!allowed.includes(key)) throw new Error(`${key}: unsupported parameter`);
     const selectors = [...SHORTHAND_TYPES, "src"].filter(key => params.has(key));
     if (selectors.length + Number(hash.has("scene")) !== 1) {
@@ -107,5 +115,7 @@ export function parseEmbedUrl(url: URL): EmbedRequest {
             throw new Error("camera: position and target must differ");
         }
     }
-    return { source, view, ...(params.has("version") ? { minecraftVersion: minecraftVersion(params.get("version")!) } : {}) };
+    const mods = params.has("mods") ? modList(params.get("mods")!) : undefined;
+    return { source, view, ...(mods ? { mods } : {}),
+        ...(params.has("version") ? { minecraftVersion: minecraftVersion(params.get("version")!) } : {}) };
 }

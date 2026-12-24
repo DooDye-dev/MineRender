@@ -2,7 +2,9 @@
 
 Serve a `SceneDocument` at `/embed/` using shorthand query parameters, an encoded
 `#scene` fragment, or an HTTPS JSON URL. See the [embed URL reference](../../packages/minerender/reference/embeds.md)
-for the public contract.
+for the public contract. The `mods` query parameter additionally registers
+comma-separated HTTPS mod JAR URLs as asset sources before rendering, so scenes
+can use modded block, item, and entity IDs.
 
 The app builds separately from the demos and has its own Cloudflare Worker
 configuration. Its configured routes are `minerender.org/embed` and

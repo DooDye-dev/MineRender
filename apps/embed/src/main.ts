@@ -2,6 +2,7 @@ import { AssetLoader, Renderer, SceneDocumentLoader, isEntityObject } from "mine
 import type { LoadedSceneDocument, SceneDocument, TripleArray } from "minerender";
 import { Box3, Color, Mesh, PerspectiveCamera, ShaderMaterial, Vector3 } from "three";
 import { loadEmbedScene } from "./load";
+import { loadModSources } from "./mods";
 import { parseEmbedUrl } from "./params";
 import type { EmbedRequest } from "./params";
 
@@ -116,6 +117,8 @@ async function initialize(): Promise<void> {
     abort = controller;
     const source = request!;
     try {
+        await loadModSources(source.mods ?? [], controller.signal);
+        if (current !== revision || disposed) return;
         const scene = definition ?? await loadEmbedScene(source, controller.signal);
         if (current !== revision || disposed) return;
         definition = scene;

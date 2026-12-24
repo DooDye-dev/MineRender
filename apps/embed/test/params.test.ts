@@ -84,3 +84,20 @@ test("malformed shorthand syntax and repeated block states are rejected", t => {
         t.throws(() => parse(query), undefined, query);
     }
 });
+
+test("mods parameter accepts comma-separated HTTPS JAR URLs with any scene source", t => {
+    const request = parse("?block=create:brass_block&mods=https://cdn.example/create.jar,https://cdn.example/other.jar");
+    t.deepEqual(request.mods, ["https://cdn.example/create.jar", "https://cdn.example/other.jar"]);
+    t.deepEqual(parse("?src=https://example.com/scene.json&mods=https://cdn.example/create.jar").mods,
+        ["https://cdn.example/create.jar"]);
+    t.deepEqual(parse("?mods=https://cdn.example/create.jar#scene=v1.abc").mods, ["https://cdn.example/create.jar"]);
+    t.is(parse("?block=stone").mods, undefined);
+});
+
+test("mods parameter rejects invalid URLs and empty entries", t => {
+    for (const query of ["?block=stone&mods=", "?block=stone&mods=http://cdn.example/a.jar",
+        "?block=stone&mods=https://user:pass@cdn.example/a.jar", "?block=stone&mods=https://cdn.example/a.jar,",
+        "?block=stone&mods=notaurl", "?block=stone&mods=https://cdn.example/a.jar,,https://cdn.example/b.jar"]) {
+        t.throws(() => parse(query), undefined, query);
+    }
+});
