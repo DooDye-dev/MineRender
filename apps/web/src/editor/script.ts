@@ -669,7 +669,11 @@ async function start(): Promise<void> {
             const position = selectedRoot ? selectedRoot.position.clone() : renderer.orbitControls!.target.clone();
             if (selectedRoot) position.x += Math.max(16, new Box3().setFromObject(selectedRoot).getSize(new Vector3()).x + 4);
             if (element<HTMLInputElement>("align-grid").checked) {
-                position.set(Math.round(position.x / 16) * 16, Math.round(position.y / 16) * 16, Math.round(position.z / 16) * 16);
+                position.set(
+                    Math.round(position.x / 16) * 16 + 8,
+                    Math.round(position.y / 16) * 16 + 8,
+                    Math.round(position.z / 16) * 16 + 8
+                );
             }
             const base = { id: crypto.randomUUID(), name: type === "skin" ? "Player" : asset.split(":").pop() || "GUI text", position: position.toArray() as [number, number, number] };
             let definition: SceneObjectDefinition;
@@ -689,7 +693,7 @@ async function start(): Promise<void> {
         copy.position = [...(copy.position ?? [0, 0, 0])];
         copy.position[0] += 16;
         if (element<HTMLInputElement>("align-grid").checked) {
-            copy.position = copy.position.map(value => Math.round(value / 16) * 16) as [number, number, number];
+            copy.position = copy.position.map(value => Math.round(value / 16) * 16 + 8) as [number, number, number];
         }
         await appendObjects([copy]);
     }); });
@@ -757,16 +761,30 @@ async function start(): Promise<void> {
     element("transform-space").addEventListener("change", event => transform.setSpace((event.target as HTMLSelectElement).value as "world" | "local"));
     function updateSnapping(): void {
         const snap = element<HTMLInputElement>("snap").checked;
-        const align = element<HTMLInputElement>("align-grid").checked;
-        transform.setTranslationSnap(snap || align ? 16 : null);
+        transform.setTranslationSnap(snap ? 16 : null);
         transform.setRotationSnap(snap ? Math.PI / 12 : null);
         transform.setScaleSnap(snap ? 0.25 : null);
     }
     element("snap").addEventListener("change", updateSnapping);
-    element("align-grid").addEventListener("change", updateSnapping);
     transform.addEventListener("dragging-changed", event => { renderer.controls!.enabled = !event.value; });
     transform.addEventListener("objectChange", captureTransform);
-    transform.addEventListener("mouseUp", () => { captureTransform(); remember(); });
+    transform.addEventListener("mouseUp", () => {
+        if (element<HTMLInputElement>("align-grid").checked && transform.mode === "translate") {
+            const current = currentObject();
+            if (current) {
+                const p = current.root.position;
+                p.set(
+                    Math.round(p.x / 16) * 16 + 8,
+                    Math.round(p.y / 16) * 16 + 8,
+                    Math.round(p.z / 16) * 16 + 8
+                );
+                transform.detach();
+                transform.attach(current.root);
+            }
+        }
+        captureTransform();
+        remember();
+    });
 
     const raycaster = new Raycaster();
     let pointerStart: { x: number; y: number; transforming: boolean } | undefined;
