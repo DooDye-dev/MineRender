@@ -8,16 +8,21 @@ import { TransformControls } from "three/examples/jsm/controls/TransformControls
 import { renderInspector } from "./inspector";
 import { getObjectList, getObjectListHint, validateMinecraftVersion } from "./catalog";
 import { importStructure } from "./imports";
+import { loadModSources } from "./mods";
 
 declare const MINERENDER_EMBED_URL: string;
+declare const MINERENDER_STANDALONE: boolean;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const viewport = element<HTMLDivElement>("viewport");
+const embedUrlInput = document.getElementById("embed-url") as HTMLInputElement | null;
+if (!MINERENDER_STANDALONE && embedUrlInput) embedUrlInput.value = MINERENDER_EMBED_URL;
 const status = element<HTMLSpanElement>("status");
 const properties = element<HTMLFieldSetElement>("properties");
 const objectList = element<HTMLDivElement>("objects");
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const storageKey = "minerender-scene-editor-v1";
+let modUrls: string[] = [];
 const emptyDocument = (): SceneDocument => ({ format: "minerender-scene", version: 1, minecraftVersion: AssetLoader.version, objects: [] });
 
 function equalJson(left: unknown, right: unknown): boolean {
@@ -93,6 +98,7 @@ async function start(): Promise<void> {
     let busy = false;
     let capturing = false;
     let recording: AbortController | undefined;
+    let dragStartPosition: Vector3 | undefined;
     let disposed = false;
     let history: string[] = [];
     let historyIndex = -1;
@@ -129,7 +135,7 @@ async function start(): Promise<void> {
         element<HTMLButtonElement>("redo").disabled = busy || loadingObjects.size > 0 || historyIndex >= history.length - 1;
         element<HTMLButtonElement>("duplicate").disabled = busy || !selected();
         element<HTMLButtonElement>("delete").disabled = busy || !selected();
-        for (const id of ["new-scene", "import-scene", "restore-scene", "apply-version", "save-scene", "export-scene", "copy-embed"]) element<HTMLButtonElement>(id).disabled = busy;
+        for (const id of ["new-scene", "import-scene", "restore-scene", "apply-version", "save-scene", "export-scene", "copy-embed", "load-mods"]) element<HTMLButtonElement>(id).disabled = busy;
         for (const id of ["export-format", "video-duration", "video-fps", "show-grid", "transparent"]) element<HTMLInputElement | HTMLSelectElement>(id).disabled = busy;
         element("add-form").querySelector<HTMLButtonElement>("button[type=submit]")!.disabled = busy;
     }
@@ -666,6 +672,13 @@ async function start(): Promise<void> {
             const selectedRoot = currentObject()?.root;
             const position = selectedRoot ? selectedRoot.position.clone() : renderer.orbitControls!.target.clone();
             if (selectedRoot) position.x += Math.max(16, new Box3().setFromObject(selectedRoot).getSize(new Vector3()).x + 4);
+            if (element<HTMLInputElement>("align-grid").checked) {
+                position.set(
+                    Math.round(position.x / 16) * 16 + 8,
+                    Math.round(position.y / 16) * 16 + 8,
+                    Math.round(position.z / 16) * 16 + 8
+                );
+            }
             const base = { id: crypto.randomUUID(), name: type === "skin" ? "Player" : asset.split(":").pop() || "GUI text", position: position.toArray() as [number, number, number] };
             let definition: SceneObjectDefinition;
             if (type === "skin") definition = { ...base, type, ...(asset ? { skin: asset } : {}) };
@@ -683,6 +696,9 @@ async function start(): Promise<void> {
         copy.name = `${definition.name ?? definition.id} copy`;
         copy.position = [...(copy.position ?? [0, 0, 0])];
         copy.position[0] += 16;
+        if (element<HTMLInputElement>("align-grid").checked) {
+            copy.position = copy.position.map(value => Math.round(value / 16) * 16 + 8) as [number, number, number];
+        }
         await appendObjects([copy]);
     }); });
     function removeSelected(): void {
@@ -747,15 +763,50 @@ async function start(): Promise<void> {
         document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     }
     element("transform-space").addEventListener("change", event => transform.setSpace((event.target as HTMLSelectElement).value as "world" | "local"));
-    element("snap").addEventListener("change", event => {
-        const enabled = (event.target as HTMLInputElement).checked;
-        transform.setTranslationSnap(enabled ? 16 : null);
-        transform.setRotationSnap(enabled ? Math.PI / 12 : null);
-        transform.setScaleSnap(enabled ? 0.25 : null);
+    function updateSnapping(): void {
+        const snap = element<HTMLInputElement>("snap").checked;
+        const align = element<HTMLInputElement>("align-grid").checked;
+        transform.setTranslationSnap(snap || align ? 16 : null);
+        transform.setRotationSnap(snap ? Math.PI / 12 : null);
+        transform.setScaleSnap(snap ? 0.25 : null);
+    }
+    element("snap").addEventListener("change", updateSnapping);
+    element("align-grid").addEventListener("change", () => {
+        updateSnapping();
+        const current = currentObject();
+        if (current && element<HTMLInputElement>("align-grid").checked) {
+            const p = current.root.position;
+            p.set(
+                Math.round(p.x / 16) * 16 + 8,
+                Math.round(p.y / 16) * 16 + 8,
+                Math.round(p.z / 16) * 16 + 8
+            );
+        }
+        captureTransform();
+        remember();
     });
-    transform.addEventListener("dragging-changed", event => { renderer.controls!.enabled = !event.value; });
+    transform.addEventListener("dragging-changed", event => {
+        renderer.controls!.enabled = !event.value;
+        if (event.value) {
+            const current = currentObject();
+            dragStartPosition = current ? current.root.position.clone() : undefined;
+        }
+    });
     transform.addEventListener("objectChange", captureTransform);
-    transform.addEventListener("mouseUp", () => { captureTransform(); remember(); });
+    transform.addEventListener("mouseUp", () => {
+        if (element<HTMLInputElement>("align-grid").checked && dragStartPosition) {
+            const current = currentObject();
+            if (current) {
+                const p = current.root.position, start = dragStartPosition;
+                (["x", "y", "z"] as const).forEach(axis => {
+                    if (p[axis] !== start[axis]) p[axis] = Math.round(p[axis] / 16) * 16 + 8;
+                });
+            }
+        }
+        dragStartPosition = undefined;
+        captureTransform();
+        remember();
+    });
 
     const raycaster = new Raycaster();
     let pointerStart: { x: number; y: number; transforming: boolean } | undefined;
@@ -900,9 +951,24 @@ async function start(): Promise<void> {
         element("copy-status").textContent = message;
         report(message);
     }
+    element("load-mods").addEventListener("click", () => { void run("Loading mods…", async () => {
+        const urls = element<HTMLTextAreaElement>("mod-urls").value.split("\n").map(line => line.trim()).filter(Boolean);
+        if (!urls.length) throw new Error("Enter at least one mod JAR URL.");
+        await loadModSources(urls, new AbortController().signal);
+        modUrls = urls;
+        report(`Loaded ${urls.length} mod(s).`);
+    }); });
     element("copy-embed").addEventListener("click", () => { void run("Preparing embed…", async () => {
-        const url = new URL(MINERENDER_EMBED_URL, location.href);
+        const embedUrl = MINERENDER_STANDALONE ? location.href : embedUrlInput?.value.trim() ?? "";
+        if (!embedUrl) throw new Error("Enter the embed page URL.");
+        const url = new URL(embedUrl, location.href);
+        if (MINERENDER_STANDALONE) {
+            url.search = "";
+            url.hash = "";
+        }
+        if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Embed URL must use HTTP or HTTPS.");
         url.searchParams.set("background", element<HTMLInputElement>("transparent").checked ? "transparent" : "19212d");
+        if (modUrls.length) url.searchParams.set("mods", modUrls.join(","));
         url.hash = `scene=${await encodeSceneDocument(snapshot())}`;
         const source = url.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const height = Math.max(1, Math.round(640 * viewport.clientHeight / Math.max(1, viewport.clientWidth)));

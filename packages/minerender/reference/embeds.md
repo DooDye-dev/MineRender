@@ -35,13 +35,26 @@ for nested URLs and values with reserved characters. Skin shorthand also accepts
 Entity shorthand accepts `animate=<clip name>` and loops that clip. These modifiers
 are only accepted with their matching shorthand, not with `src` or `#scene`.
 
-In the scene editor, **Copy embed** creates iframe HTML with the document, current
+In the scene editor, **Copy iframe** creates iframe HTML with the document, current
 camera, background, and viewport aspect ratio. It includes imported skin/cape PNGs
 as data URLs. Remote textures still need HTTPS and CORS access from the embed host.
 With `sandbox="allow-scripts"`, remote scene and texture servers must allow the
 opaque origin (`null`), for example with `Access-Control-Allow-Origin: *`.
 
 Changing the URL's `#scene` fragment replaces the displayed scene.
+
+## Mod assets
+
+The `mods` parameter loads mod JAR archives as asset sources before the scene is
+rendered, so scene objects can use modded block, item, and entity IDs. It accepts
+a comma-separated list of HTTPS URLs and works with every scene source:
+
+`?block=create:brass_block&mods=https%3A%2F%2Fcdn.example%2Fcreate.jar`
+
+Each URL is fetched without credentials and must allow CORS from the embed host.
+Successful loads are cached; failed loads are retried on the next attempt. JARs
+larger than 64 MiB are rejected. In an HTML attribute, write `&amp;` between
+parameters.
 
 ## View options
 

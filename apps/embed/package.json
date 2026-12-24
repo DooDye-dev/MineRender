@@ -6,6 +6,7 @@
   "description": "Hosted scene embeds for MineRender",
   "scripts": {
     "build": "yarn typecheck && node build.mjs",
+    "build:standalone": "node ./build-standalone.mjs",
     "dev": "node build.mjs --serve",
     "typecheck": "tsc --noEmit",
     "test": "ava",

@@ -16,6 +16,11 @@ Compose mixed MineRender scenes at `/editor/`. From the repository root, run
    loader example for the same document.
 
 **Snap** uses 16-unit position steps, 15-degree rotation steps, and 0.25 scale steps.
+**Aligner sur la grille** aligns positions to `(multiple of 16) + 8`, because a
+object's position is its center: blocks then occupy 16×16×16 unit cells with their
+corners on the grid lines. Applied when adding, duplicating, and when releasing a
+move — only the moved axis is aligned, other axes are left untouched. The visual
+grid and rotation/scale snapping are unchanged.
 **Frame** fits the selected object, or the whole scene when nothing is selected.
 The W, E, R, and F shortcuts select these tools. Ctrl/Cmd+Z undoes an edit;
 Ctrl/Cmd+Shift+Z redoes it. Undo retains up to 50 scene states.
@@ -51,14 +56,25 @@ textures remain URLs. Weighted block model alternatives are selected again on lo
 The document does not include custom resource packs, editor tool settings, arbitrary
 JavaScript, or user-authored geometry.
 
-**Copy embed** copies iframe HTML with the scene, Minecraft version, camera, and
-background. The dialog also lets you copy the HTML manually if clipboard access is
-unavailable. Embeds use the shared scene schema; scene JSON must fit within 1 MiB
-before compression, including imported skin and cape PNGs. Remote textures need
-CORS access from the embed host. Set `EMBED_URL` when building the web workspace to
-use another host or a local embed server; the default is
+**Copy iframe** copies iframe HTML with the scene, Minecraft version, camera, and
+background. The standalone editor build uses its own file URL, which automatically
+switches to scene-only embed mode when scene parameters are present; no second HTML
+file is required. The dialog also lets you copy the HTML manually if clipboard access
+is unavailable. Embeds use the shared scene schema; scene JSON must fit within 1 MiB
+before compression, including imported skin and cape PNGs. Remote textures need CORS
+access from the embed host. In the regular web build, use the **Embed** section to
+choose the destination or set `EMBED_URL` to change its default; it defaults to
 `https://minerender.org/embed/`. See the [embed workspace README](../../../embed/README.md)
 for local development and deployment commands.
+
+## Mods
+
+The **Mods** section accepts one mod JAR URL per line. **Load mods** fetches each
+JAR without credentials and registers it as an asset source, so the editor can
+render modded block, item, and entity IDs. **Copy iframe** includes the loaded
+URLs in the embed URL's `mods` parameter, so the embed app loads the same mods.
+JARs must use HTTPS with CORS access from the editor and embed hosts and must be
+64 MiB or smaller.
 
 In an entity's **Animation** controls, use **Clip to add** and **Add clip** to combine
 clips, then adjust each **Weight** without restarting playback. Weights add without

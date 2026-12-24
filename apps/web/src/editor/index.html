@@ -14,7 +14,7 @@
             <button id="import-scene">Import</button>
             <button id="save-scene" class="primary">Save JSON</button>
             <button id="show-code">Use in code</button>
-            <button id="copy-embed">Copy embed</button>
+            <button id="copy-embed">Copy iframe</button>
             <select id="export-format" aria-label="Export format">
                 <option value="png">PNG image</option><option value="video">Video</option><option value="glb">GLB model</option>
                 <option value="gltf">glTF model</option><option value="obj">OBJ model</option><option value="ply">PLY model</option>
@@ -63,6 +63,17 @@
                 <label class="editor-check"><input id="show-grid" type="checkbox" checked> Show grid</label>
                 <label class="editor-check"><input id="transparent" type="checkbox"> Transparent background</label>
             </details>
+            <details class="scene-settings">
+                <summary>Embed</summary>
+                <label class="editor-field">Embed page URL<input id="embed-url" type="text" spellcheck="false" placeholder="https://.../embed/"></label>
+                <p class="editor-note">Copy iframe generates the iframe code using this page URL.</p>
+            </details>
+            <details class="scene-settings">
+                <summary>Mods</summary>
+                <label class="editor-field">JAR URLs (one per line)<textarea id="mod-urls" rows="3" spellcheck="false" placeholder="https://cdn.example/create.jar"></textarea></label>
+                <button id="load-mods" class="wide">Load mods</button>
+                <p class="editor-note">Each JAR is loaded as an asset source. Copy iframe includes them so the embed loads the same mods.</p>
+            </details>
         </aside>
         <main class="viewport-panel">
             <div class="viewport-toolbar" role="toolbar" aria-label="Scene tools">
@@ -73,6 +84,7 @@
                 </div>
                 <select id="transform-space" aria-label="Transform space"><option value="world">World</option><option value="local">Local</option></select>
                 <label class="editor-check"><input id="snap" type="checkbox"> Snap</label>
+                <label class="editor-check"><input id="align-grid" type="checkbox"> Aligner sur la grille</label>
                 <button id="fit-scene" title="Frame selected object, or all objects (F)">Frame</button>
                 <div class="tool-group history"><button id="undo" disabled title="Undo (Ctrl/Cmd+Z)">Undo</button><button id="redo" disabled title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button></div>
             </div>

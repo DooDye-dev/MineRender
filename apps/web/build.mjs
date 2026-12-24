@@ -4,7 +4,6 @@ import glob from "glob";
 import { parseArgs } from "node:util";
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, sep } from "node:path";
-import { instrumentPlacementModule } from "./scripts/placement-profile.mjs";
 
 const { values: args } = parseArgs({
     options: {
@@ -33,13 +32,10 @@ function publicPath(path) {
 const sourcePath = file => relative("src", file).split(sep).join("/");
 const files = await findFiles("./src/**/script.ts");
 
-const sectionWorker = args.production ? "demo/section.worker" : "section.worker";
-
 const options = {
-    entryPoints: [
-        ...(args.production ? files.map(file => ({ in: file, out: publicPath(sourcePath(file).replace(/\.ts$/, "")) })) : files),
-        { in: "minerender/section.worker", out: sectionWorker },
-    ],
+    entryPoints: args.production
+        ? files.map(file => ({ in: file, out: publicPath(sourcePath(file).replace(/\.ts$/, "")) }))
+        : files,
     outbase: 'src',
     bundle: true,
     sourcemap: !args.production,
@@ -49,9 +45,8 @@ const options = {
     entryNames: '[dir]/[name].bundle',
     format: 'esm',
     define: {
-        MINERENDER_PLAYGROUND_HOME: JSON.stringify(args.production ? "/demo/" : "../../"),
-        MINERENDER_SECTION_WORKER: JSON.stringify(`/${sectionWorker}.bundle.js`),
         MINERENDER_EMBED_URL: JSON.stringify(process.env.EMBED_URL ?? "https://minerender.org/embed/"),
+        MINERENDER_STANDALONE: "false",
     },
     plugins: [
         polyfillNode({
@@ -81,9 +76,4 @@ if (args.serve) {
         });
         await writeFile(output, html);
     }));
-}
-
-for (const name of ["Chunk", "SectionMesh", "SectionModels", "UVMapper"]) {
-    const file = `../../packages/minerender/dist/browser/esm/${name === "UVMapper" ? "" : "world/"}${name}.mjs`;
-    instrumentPlacementModule(await readFile(file, "utf8"), name);
 }
