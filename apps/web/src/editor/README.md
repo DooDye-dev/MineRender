@@ -56,20 +56,22 @@ textures remain URLs. Weighted block model alternatives are selected again on lo
 The document does not include custom resource packs, editor tool settings, arbitrary
 JavaScript, or user-authored geometry.
 
-**Copy embed** copies iframe HTML with the scene, Minecraft version, camera, and
-background. The dialog also lets you copy the HTML manually if clipboard access is
-unavailable. Embeds use the shared scene schema; scene JSON must fit within 1 MiB
-before compression, including imported skin and cape PNGs. Remote textures need
-CORS access from the embed host. Set `EMBED_URL` when building the web workspace to
-use another host or a local embed server; the default is
-`https://minerender.org/embed/`. See the [embed workspace README](../../../embed/README.md)
+**Copy iframe** copies iframe HTML with the scene, Minecraft version, camera, and
+background. The **Embed** section sets the destination page URL; edit it to point to
+your hosted `embed-standalone.html` or another embed page. The dialog also lets you
+copy the HTML manually if clipboard access is unavailable. Embeds use the shared scene
+schema; scene JSON must fit within 1 MiB before compression, including imported skin
+and cape PNGs. Remote textures need CORS access from the embed host. Set `EMBED_URL`
+when building the web workspace to change the default destination; the regular build
+defaults to `https://minerender.org/embed/`, while the standalone build defaults to
+`embed-standalone.html` beside the editor file. See the [embed workspace README](../../../embed/README.md)
 for local development and deployment commands.
 
 ## Mods
 
 The **Mods** section accepts one mod JAR URL per line. **Load mods** fetches each
 JAR without credentials and registers it as an asset source, so the editor can
-render modded block, item, and entity IDs. **Copy embed** includes the loaded
+render modded block, item, and entity IDs. **Copy iframe** includes the loaded
 URLs in the embed URL's `mods` parameter, so the embed app loads the same mods.
 JARs must use HTTPS with CORS access from the editor and embed hosts and must be
 64 MiB or smaller.

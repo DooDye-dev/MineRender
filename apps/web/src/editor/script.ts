@@ -14,6 +14,8 @@ declare const MINERENDER_EMBED_URL: string;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const viewport = element<HTMLDivElement>("viewport");
+const embedUrlInput = element<HTMLInputElement>("embed-url");
+embedUrlInput.value = MINERENDER_EMBED_URL;
 const status = element<HTMLSpanElement>("status");
 const properties = element<HTMLFieldSetElement>("properties");
 const objectList = element<HTMLDivElement>("objects");
@@ -956,7 +958,10 @@ async function start(): Promise<void> {
         report(`Loaded ${urls.length} mod(s).`);
     }); });
     element("copy-embed").addEventListener("click", () => { void run("Preparing embed…", async () => {
-        const url = new URL(MINERENDER_EMBED_URL, location.href);
+        const embedUrl = embedUrlInput.value.trim();
+        if (!embedUrl) throw new Error("Enter the embed page URL.");
+        const url = new URL(embedUrl, location.href);
+        if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Embed URL must use HTTP or HTTPS.");
         url.searchParams.set("background", element<HTMLInputElement>("transparent").checked ? "transparent" : "19212d");
         if (modUrls.length) url.searchParams.set("mods", modUrls.join(","));
         url.hash = `scene=${await encodeSceneDocument(snapshot())}`;

@@ -30,7 +30,7 @@ Use Node.js 22.12+ and Yarn 4. Run commands from the repository root.
    EMBED_URL=http://127.0.0.1:3001/embed/ yarn dev:web
    ```
 
-   Open `http://127.0.0.1:3000/editor/` and use **Copy embed**.
+   Open `http://127.0.0.1:3000/editor/` and use **Copy iframe**.
 
 ## Build and test
 
@@ -61,7 +61,7 @@ The equivalent workspace command is `yarn workspace @minerender/embed test:brows
 `yarn preview:embed` builds the app and starts a local Wrangler preview.
 `yarn deploy:embed` builds the app and publishes the routes in
 [`wrangler.jsonc`](./wrangler.jsonc). Both commands run from the repository root.
-To change the host used by the editor's **Copy embed**, set `EMBED_URL` when building
+To change the host used by the editor's **Copy iframe**, set `EMBED_URL` when building
 or starting the web workspace.
 
 ## Standalone HTML

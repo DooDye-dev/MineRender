@@ -35,7 +35,7 @@ for nested URLs and values with reserved characters. Skin shorthand also accepts
 Entity shorthand accepts `animate=<clip name>` and loops that clip. These modifiers
 are only accepted with their matching shorthand, not with `src` or `#scene`.
 
-In the scene editor, **Copy embed** creates iframe HTML with the document, current
+In the scene editor, **Copy iframe** creates iframe HTML with the document, current
 camera, background, and viewport aspect ratio. It includes imported skin/cape PNGs
 as data URLs. Remote textures still need HTTPS and CORS access from the embed host.
 With `sandbox="allow-scripts"`, remote scene and texture servers must allow the

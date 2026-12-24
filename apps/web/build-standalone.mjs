@@ -10,7 +10,7 @@ const result = await esbuild.build({
     format: 'esm',
     minify: true,
     define: {
-        MINERENDER_EMBED_URL: JSON.stringify(process.env.EMBED_URL ?? "https://minerender.org/embed/"),
+        MINERENDER_EMBED_URL: JSON.stringify(process.env.EMBED_URL ?? "embed-standalone.html"),
     },
     plugins: [
         polyfillNode({

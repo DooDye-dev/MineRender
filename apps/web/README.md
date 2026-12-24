@@ -17,6 +17,7 @@ yarn workspace @minerender/web typecheck:editor
 
 `yarn workspace @minerender/web build:standalone` generates `editor-standalone.html`,
 a single self-contained file with the editor CSS and JavaScript (including the
-MineRender and three.js bundles) inlined. Upload only this file to a static host;
-Minecraft vanilla assets and mod JARs are still fetched from their URLs at runtime.
-Set `EMBED_URL` when building to change the embed host used by **Copy embed**.
+MineRender and three.js bundles) inlined. Minecraft vanilla assets and mod JARs are
+still fetched from their URLs at runtime. For **Copy iframe**, upload
+`embed-standalone.html` beside this file, or enter its full URL in the editor's
+**Embed** section. Set `EMBED_URL` when building to change the default embed destination.
