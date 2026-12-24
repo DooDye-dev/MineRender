@@ -95,6 +95,7 @@ async function start(): Promise<void> {
     let busy = false;
     let capturing = false;
     let recording: AbortController | undefined;
+    let dragStartPosition: Vector3 | undefined;
     let disposed = false;
     let history: string[] = [];
     let historyIndex = -1;
@@ -294,14 +295,6 @@ async function start(): Promise<void> {
     function captureTransform(): void {
         const definition = selected(), current = currentObject();
         if (!definition || !current) return;
-        if (element<HTMLInputElement>("align-grid").checked) {
-            const p = current.root.position;
-            p.set(
-                Math.round(p.x / 16) * 16 + 8,
-                Math.round(p.y / 16) * 16 + 8,
-                Math.round(p.z / 16) * 16 + 8
-            );
-        }
         definition.position = current.root.position.toArray() as [number, number, number];
         definition.rotation = [current.root.rotation.x, current.root.rotation.y, current.root.rotation.z];
         definition.scale = current.root.scale.toArray() as [number, number, number];
@@ -769,15 +762,48 @@ async function start(): Promise<void> {
     element("transform-space").addEventListener("change", event => transform.setSpace((event.target as HTMLSelectElement).value as "world" | "local"));
     function updateSnapping(): void {
         const snap = element<HTMLInputElement>("snap").checked;
-        transform.setTranslationSnap(snap ? 16 : null);
+        const align = element<HTMLInputElement>("align-grid").checked;
+        transform.setTranslationSnap(snap || align ? 16 : null);
         transform.setRotationSnap(snap ? Math.PI / 12 : null);
         transform.setScaleSnap(snap ? 0.25 : null);
     }
     element("snap").addEventListener("change", updateSnapping);
-    transform.addEventListener("dragging-changed", event => { renderer.controls!.enabled = !event.value; });
+    element("align-grid").addEventListener("change", () => {
+        updateSnapping();
+        const current = currentObject();
+        if (current && element<HTMLInputElement>("align-grid").checked) {
+            const p = current.root.position;
+            p.set(
+                Math.round(p.x / 16) * 16 + 8,
+                Math.round(p.y / 16) * 16 + 8,
+                Math.round(p.z / 16) * 16 + 8
+            );
+        }
+        captureTransform();
+        remember();
+    });
+    transform.addEventListener("dragging-changed", event => {
+        renderer.controls!.enabled = !event.value;
+        if (event.value) {
+            const current = currentObject();
+            dragStartPosition = current ? current.root.position.clone() : undefined;
+        }
+    });
     transform.addEventListener("objectChange", captureTransform);
-    transform.addEventListener("mouseUp", () => { captureTransform(); remember(); });
-    element("align-grid").addEventListener("change", () => { captureTransform(); remember(); });
+    transform.addEventListener("mouseUp", () => {
+        if (element<HTMLInputElement>("align-grid").checked && dragStartPosition) {
+            const current = currentObject();
+            if (current) {
+                const p = current.root.position, start = dragStartPosition;
+                (["x", "y", "z"] as const).forEach(axis => {
+                    if (p[axis] !== start[axis]) p[axis] = Math.round(p[axis] / 16) * 16 + 8;
+                });
+            }
+        }
+        dragStartPosition = undefined;
+        captureTransform();
+        remember();
+    });
 
     const raycaster = new Raycaster();
     let pointerStart: { x: number; y: number; transforming: boolean } | undefined;

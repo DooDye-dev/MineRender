@@ -16,10 +16,11 @@ Compose mixed MineRender scenes at `/editor/`. From the repository root, run
    loader example for the same document.
 
 **Snap** uses 16-unit position steps, 15-degree rotation steps, and 0.25 scale steps.
-**Aligner sur la grille** forces object positions to `(multiple of 16) + 8`, because a
+**Aligner sur la grille** aligns positions to `(multiple of 16) + 8`, because a
 object's position is its center: blocks then occupy 16×16×16 unit cells with their
-corners on the grid lines. Applied when adding, duplicating, and on any transform or
-position edit; the visual grid and rotation/scale snapping are unchanged.
+corners on the grid lines. Applied when adding, duplicating, and when releasing a
+move — only the moved axis is aligned, other axes are left untouched. The visual
+grid and rotation/scale snapping are unchanged.
 **Frame** fits the selected object, or the whole scene when nothing is selected.
 The W, E, R, and F shortcuts select these tools. Ctrl/Cmd+Z undoes an edit;
 Ctrl/Cmd+Shift+Z redoes it. Undo retains up to 50 scene states.
