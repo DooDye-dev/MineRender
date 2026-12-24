@@ -11,11 +11,12 @@ import { importStructure } from "./imports";
 import { loadModSources } from "./mods";
 
 declare const MINERENDER_EMBED_URL: string;
+declare const MINERENDER_STANDALONE: boolean;
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const viewport = element<HTMLDivElement>("viewport");
-const embedUrlInput = element<HTMLInputElement>("embed-url");
-embedUrlInput.value = MINERENDER_EMBED_URL;
+const embedUrlInput = document.getElementById("embed-url") as HTMLInputElement | null;
+if (!MINERENDER_STANDALONE && embedUrlInput) embedUrlInput.value = MINERENDER_EMBED_URL;
 const status = element<HTMLSpanElement>("status");
 const properties = element<HTMLFieldSetElement>("properties");
 const objectList = element<HTMLDivElement>("objects");
@@ -958,9 +959,13 @@ async function start(): Promise<void> {
         report(`Loaded ${urls.length} mod(s).`);
     }); });
     element("copy-embed").addEventListener("click", () => { void run("Preparing embed…", async () => {
-        const embedUrl = embedUrlInput.value.trim();
+        const embedUrl = MINERENDER_STANDALONE ? location.href : embedUrlInput?.value.trim() ?? "";
         if (!embedUrl) throw new Error("Enter the embed page URL.");
         const url = new URL(embedUrl, location.href);
+        if (MINERENDER_STANDALONE) {
+            url.search = "";
+            url.hash = "";
+        }
         if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Embed URL must use HTTP or HTTPS.");
         url.searchParams.set("background", element<HTMLInputElement>("transparent").checked ? "transparent" : "19212d");
         if (modUrls.length) url.searchParams.set("mods", modUrls.join(","));

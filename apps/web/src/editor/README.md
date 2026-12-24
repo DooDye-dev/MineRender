@@ -57,14 +57,14 @@ The document does not include custom resource packs, editor tool settings, arbit
 JavaScript, or user-authored geometry.
 
 **Copy iframe** copies iframe HTML with the scene, Minecraft version, camera, and
-background. The **Embed** section sets the destination page URL; edit it to point to
-your hosted `embed-standalone.html` or another embed page. The dialog also lets you
-copy the HTML manually if clipboard access is unavailable. Embeds use the shared scene
-schema; scene JSON must fit within 1 MiB before compression, including imported skin
-and cape PNGs. Remote textures need CORS access from the embed host. Set `EMBED_URL`
-when building the web workspace to change the default destination; the regular build
-defaults to `https://minerender.org/embed/`, while the standalone build defaults to
-`embed-standalone.html` beside the editor file. See the [embed workspace README](../../../embed/README.md)
+background. The standalone editor build uses its own file URL, which automatically
+switches to scene-only embed mode when scene parameters are present; no second HTML
+file is required. The dialog also lets you copy the HTML manually if clipboard access
+is unavailable. Embeds use the shared scene schema; scene JSON must fit within 1 MiB
+before compression, including imported skin and cape PNGs. Remote textures need CORS
+access from the embed host. In the regular web build, use the **Embed** section to
+choose the destination or set `EMBED_URL` to change its default; it defaults to
+`https://minerender.org/embed/`. See the [embed workspace README](../../../embed/README.md)
 for local development and deployment commands.
 
 ## Mods

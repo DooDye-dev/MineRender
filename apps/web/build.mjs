@@ -46,6 +46,7 @@ const options = {
     format: 'esm',
     define: {
         MINERENDER_EMBED_URL: JSON.stringify(process.env.EMBED_URL ?? "https://minerender.org/embed/"),
+        MINERENDER_STANDALONE: "false",
     },
     plugins: [
         polyfillNode({
