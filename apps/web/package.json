@@ -1,16 +1,13 @@
 {
   "name": "@minerender/web",
   "version": "2.0.0",
-  "description": "MineRender demo and manual test pages",
+  "description": "MineRender scene editor",
   "scripts": {
     "build": "node ./build.mjs",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.benchmark.json",
+    "typecheck": "tsc --noEmit",
     "bundle": "node ./build.mjs",
     "dev": "node ./build.mjs --serve",
     "typecheck:editor": "tsc -p tsconfig.editor.json",
-    "check": "node ./scripts/check-pages.mjs",
-    "previews": "node ./scripts/capture-previews.mjs",
-    "benchmark:world": "node ./scripts/benchmark-world.mjs",
     "build:production": "yarn typecheck && yarn typecheck:editor && node ./build.mjs --production",
     "deploy": "yarn build:production && wrangler deploy",
     "preview:cf": "yarn build:production && wrangler dev"
@@ -23,7 +20,6 @@
   },
   "homepage": "https://minerender.org",
   "dependencies": {
-    "@zip.js/zip.js": "^2.7.31",
     "minerender": "workspace:*",
     "three": "^0.186.1"
   },
@@ -31,7 +27,6 @@
     "esbuild": "^0.19.5",
     "esbuild-plugin-polyfill-node": "^0.3.0",
     "glob": "^7.1.6",
-    "puppeteer-core": "^23.11.1",
     "typescript": "~5.6.3",
     "wrangler": "^4.147.0"
   },
