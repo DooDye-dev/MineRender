@@ -8,6 +8,7 @@ import { TransformControls } from "three/examples/jsm/controls/TransformControls
 import { renderInspector } from "./inspector";
 import { getObjectList, getObjectListHint, validateMinecraftVersion } from "./catalog";
 import { importStructure } from "./imports";
+import { loadModSources } from "./mods";
 
 declare const MINERENDER_EMBED_URL: string;
 
@@ -18,6 +19,7 @@ const properties = element<HTMLFieldSetElement>("properties");
 const objectList = element<HTMLDivElement>("objects");
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const storageKey = "minerender-scene-editor-v1";
+let modUrls: string[] = [];
 const emptyDocument = (): SceneDocument => ({ format: "minerender-scene", version: 1, minecraftVersion: AssetLoader.version, objects: [] });
 
 function equalJson(left: unknown, right: unknown): boolean {
@@ -129,7 +131,7 @@ async function start(): Promise<void> {
         element<HTMLButtonElement>("redo").disabled = busy || loadingObjects.size > 0 || historyIndex >= history.length - 1;
         element<HTMLButtonElement>("duplicate").disabled = busy || !selected();
         element<HTMLButtonElement>("delete").disabled = busy || !selected();
-        for (const id of ["new-scene", "import-scene", "restore-scene", "apply-version", "save-scene", "export-scene", "copy-embed"]) element<HTMLButtonElement>(id).disabled = busy;
+        for (const id of ["new-scene", "import-scene", "restore-scene", "apply-version", "save-scene", "export-scene", "copy-embed", "load-mods"]) element<HTMLButtonElement>(id).disabled = busy;
         for (const id of ["export-format", "video-duration", "video-fps", "show-grid", "transparent"]) element<HTMLInputElement | HTMLSelectElement>(id).disabled = busy;
         element("add-form").querySelector<HTMLButtonElement>("button[type=submit]")!.disabled = busy;
     }
@@ -900,9 +902,17 @@ async function start(): Promise<void> {
         element("copy-status").textContent = message;
         report(message);
     }
+    element("load-mods").addEventListener("click", () => { void run("Loading mods…", async () => {
+        const urls = element<HTMLTextAreaElement>("mod-urls").value.split("\n").map(line => line.trim()).filter(Boolean);
+        if (!urls.length) throw new Error("Enter at least one mod JAR URL.");
+        await loadModSources(urls, new AbortController().signal);
+        modUrls = urls;
+        report(`Loaded ${urls.length} mod(s).`);
+    }); });
     element("copy-embed").addEventListener("click", () => { void run("Preparing embed…", async () => {
         const url = new URL(MINERENDER_EMBED_URL, location.href);
         url.searchParams.set("background", element<HTMLInputElement>("transparent").checked ? "transparent" : "19212d");
+        if (modUrls.length) url.searchParams.set("mods", modUrls.join(","));
         url.hash = `scene=${await encodeSceneDocument(snapshot())}`;
         const source = url.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const height = Math.max(1, Math.round(640 * viewport.clientHeight / Math.max(1, viewport.clientWidth)));

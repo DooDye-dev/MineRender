@@ -60,6 +60,15 @@ use another host or a local embed server; the default is
 `https://minerender.org/embed/`. See the [embed workspace README](../../../embed/README.md)
 for local development and deployment commands.
 
+## Mods
+
+The **Mods** section accepts one mod JAR URL per line. **Load mods** fetches each
+JAR without credentials and registers it as an asset source, so the editor can
+render modded block, item, and entity IDs. **Copy embed** includes the loaded
+URLs in the embed URL's `mods` parameter, so the embed app loads the same mods.
+JARs must use HTTPS with CORS access from the editor and embed hosts and must be
+64 MiB or smaller.
+
 In an entity's **Animation** controls, use **Clip to add** and **Add clip** to combine
 clips, then adjust each **Weight** without restarting playback. Weights add without
 normalization. Until you change **Loop**, each clip uses its own loop setting.

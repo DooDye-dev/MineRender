@@ -63,6 +63,12 @@
                 <label class="editor-check"><input id="show-grid" type="checkbox" checked> Show grid</label>
                 <label class="editor-check"><input id="transparent" type="checkbox"> Transparent background</label>
             </details>
+            <details class="scene-settings">
+                <summary>Mods</summary>
+                <label class="editor-field">JAR URLs (one per line)<textarea id="mod-urls" rows="3" spellcheck="false" placeholder="https://cdn.example/create.jar"></textarea></label>
+                <button id="load-mods" class="wide">Load mods</button>
+                <p class="editor-note">Each JAR is loaded as an asset source. Copy embed includes them so the embed loads the same mods.</p>
+            </details>
         </aside>
         <main class="viewport-panel">
             <div class="viewport-toolbar" role="toolbar" aria-label="Scene tools">
