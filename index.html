@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineRender Studio — Create Astral</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f141b; color: #e6edf3; }
+  header { padding: 10px 16px; background: linear-gradient(90deg, #1f2a37, #31445c); display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 16px; margin: 0; }
+  header .badge { font-size: 11px; background: #3b82f6; padding: 2px 8px; border-radius: 999px; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #panel { width: 320px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; background: #151c26; border-right: 1px solid #2a3644; }
+  section { background: #1b2530; border: 1px solid #2a3644; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8fb3d9; margin: 0; }
+  label { font-size: 12px; color: #b8c4d0; display: flex; flex-direction: column; gap: 4px; }
+  label.inline { flex-direction: row; align-items: center; gap: 8px; }
+  input[type=text], input[type=number], select { background: #0f141b; color: #e6edf3; border: 1px solid #2a3644; border-radius: 6px; padding: 6px; font-size: 13px; width: 100%; }
+  input[type=color] { width: 100%; height: 32px; border: 1px solid #2a3644; border-radius: 6px; background: #0f141b; }
+  button { background: #3b82f6; color: white; border: none; border-radius: 6px; padding: 7px 10px; font-size: 13px; cursor: pointer; }
+  button.secondary { background: #2a3644; }
+  button.danger { background: #7f1d1d; }
+  button:hover { filter: brightness(1.15); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  #status { font-size: 12px; color: #9fb0c0; min-height: 16px; }
+  #status.error { color: #ff8a80; }
+  #objects { font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+  #objects .obj { display: flex; justify-content: space-between; align-items: center; background: #0f141b; padding: 4px 8px; border-radius: 6px; }
+  #modList { display: flex; flex-direction: column; gap: 8px; }
+  .mod { display: flex; flex-direction: column; gap: 4px; background: #0f141b; padding: 8px; border-radius: 6px; }
+  .mod .row { align-items: center; }
+  #render { flex: 1; min-width: 0; background: radial-gradient(circle at 50% 40%, #22334a, #0f141b); }
+  body.embed header, body.embed #panel { display: none; }
+  @media (max-width: 800px) { main { flex-direction: column; } #panel { width: 100%; } #render { min-height: 320px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MineRender Studio</h1>
+  <span class="badge">Minecraft 1.18.2</span>
+  <span class="badge">Create Astral</span>
+</header>
+<main>
+  <div id="panel">
+    <section>
+      <h2>Mods</h2>
+      <div id="modList"></div>
+      <div class="row">
+        <button id="addMod" class="secondary">＋ Ajouter un mod</button>
+        <button id="loadMods">Charger les mods</button>
+      </div>
+    </section>
+    <section>
+      <h2>Objets</h2>
+      <div class="row">
+        <select id="kind">
+          <option value="item">Item</option>
+          <option value="block">Block</option>
+          <option value="entity">Entity</option>
+        </select>
+        <input id="assetId" type="text" list="exemples" placeholder="create:brass_ingot">
+        <datalist id="exemples">
+          <option value="create:brass_ingot"></option>
+          <option value="create:brass_block"></option>
+          <option value="create:cogwheel"></option>
+          <option value="create:large_cogwheel"></option>
+          <option value="create:blaze_burner"></option>
+          <option value="create:fluid_tank"></option>
+          <option value="create:encased_fan"></option>
+          <option value="create:gearbox"></option>
+          <option value="create:crushing_wheel"></option>
+          <option value="create:deployer"></option>
+          <option value="create:zinc_ingot"></option>
+          <option value="create:copper_sheet"></option>
+          <option value="minecraft:creeper"></option>
+        </datalist>
+      </div>
+      <div class="row">
+        <button id="addObject">Ajouter</button>
+        <button id="clearScene" class="secondary">Tout effacer</button>
+      </div>
+      <div class="row">
+        <label class="inline"><input id="layerItem" type="checkbox" checked> Items</label>
+        <label class="inline"><input id="layerBlock" type="checkbox" checked> Blocs</label>
+        <label class="inline"><input id="layerEntity" type="checkbox" checked> Entités</label>
+      </div>
+      <div id="objects"></div>
+      <button id="share" class="secondary">Copier le lien de la scène</button>
+    </section>
+    <section>
+      <h2>Affichage</h2>
+      <label>Couleur de fond<input id="bg" type="color" value="#19212d"></label>
+      <label class="inline"><input id="shadow" type="checkbox"> Ombre portée</label>
+      <label class="inline"><input id="autorotate" type="checkbox"> Autorotation</label>
+      <label>Vitesse (deg/s)<input id="rotateSpeed" type="number" value="20" min="0" max="360"></label>
+      <label class="inline"><input id="grid" type="checkbox"> Grille</label>
+      <label class="inline"><input id="axes" type="checkbox"> Axes</label>
+      <label>Pixel ratio
+        <select id="pixelRatio">
+          <option value="0.5">0.5</option>
+          <option value="1" selected>1</option>
+          <option value="1.5">1.5</option>
+          <option value="2">2</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="viewIso" class="secondary">Vue iso</button>
+        <button id="viewFront" class="secondary">Face</button>
+        <button id="viewTop" class="secondary">Haut</button>
+      </div>
+    </section>
+    <div id="status"></div>
+  </div>
+  <div id="render"></div>
+</main>
+<script src="https://unpkg.com/minerender@beta/dist/bundle.js"></script>
+<script>
+'use strict';
+
+const DEFAULT_MOD_URL = 'https://cdn.modrinth.com/data/Xbc0uyRg/versions/ACfVIQMB/create-fabric-0.5.1-f-build.1415%2Bmc1.18.2.jar';
+
+const VIEWS = {
+  iso: { position: [50, 40, 60], target: [0, 0, 0] },
+  front: { position: [0, 16, 80], target: [0, 8, 0] },
+  top: { position: [0, 90, 0.1], target: [0, 0, 0] },
+};
+
+const settings = {
+  bg: '#19212d',
+  shadow: false,
+  autorotate: false,
+  rotateSpeed: 20,
+  grid: false,
+  axes: false,
+  pixelRatio: 1,
+  position: VIEWS.iso.position,
+  target: VIEWS.iso.target,
+};
+
+const state = {
+  objects: [],
+  modRows: [],
+  layers: { item: true, block: true, entity: true },
+};
+
+let renderer = null;
+let rebuilding = false;
+
+function setStatus(message, isError) {
+  const status = document.getElementById('status');
+  status.textContent = message;
+  status.className = isError ? 'error' : '';
+}
+
+function parseId(raw) {
+  const parts = raw.split(':');
+  return parts.length === 2
+    ? { namespace: parts[0], name: parts[1] }
+    : { namespace: 'minecraft', name: raw };
+}
+
+function addModRow(name, url) {
+  const container = document.createElement('div');
+  container.className = 'mod';
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.placeholder = 'Nom du mod';
+  nameInput.value = name || '';
+  const urlInput = document.createElement('input');
+  urlInput.type = 'text';
+  urlInput.placeholder = 'URL du JAR du mod (CORS *)';
+  urlInput.value = url || '';
+  const remove = document.createElement('button');
+  remove.textContent = '×';
+  remove.className = 'danger';
+  const row = { nameInput, urlInput, element: container };
+  remove.addEventListener('click', () => {
+    state.modRows = state.modRows.filter((r) => r !== row);
+    container.remove();
+  });
+  container.appendChild(nameInput);
+  container.appendChild(urlInput);
+  container.appendChild(remove);
+  document.getElementById('modList').appendChild(container);
+  state.modRows.push(row);
+}
+
+function clearModRows() {
+  state.modRows.forEach((row) => row.element.remove());
+  state.modRows = [];
+}
+
+async function loadMods() {
+  const rows = state.modRows.filter((row) => row.urlInput.value.trim());
+  if (!rows.length) throw new Error('Ajoute au moins un mod avec une URL de JAR.');
+  let count = 0;
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    const url = row.urlInput.value.trim();
+    const name = row.nameInput.value.trim() || 'mod' + (index + 1);
+    setStatus('Chargement de ' + name + '…');
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('JAR inaccessible (' + name + ') : HTTP ' + response.status);
+    const source = MineRender.ArchiveAssetSource.blob(await response.blob());
+    MineRender.AssetLoader.addSource(name, source);
+    count++;
+  }
+  setStatus(count + ' mod(s) chargé(s).');
+}
+
+function applyCanvasEffects(r) {
+  const canvas = document.getElementById('render').querySelector('canvas');
+  if (canvas) {
+    canvas.style.filter = settings.shadow ? 'drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45))' : 'none';
+  }
+  if (r.renderer && r.renderer.setClearColor) {
+    r.renderer.setClearColor(parseInt(settings.bg.slice(1), 16), 1);
+  }
+}
+
+function createRenderer() {
+  renderer = new MineRender.Renderer({
+    camera: { position: settings.position, lookingAt: settings.target },
+    controls: { enabled: true },
+    render: { pixelRatio: settings.pixelRatio },
+    debug: { grid: settings.grid, axes: settings.axes },
+  });
+  renderer.appendTo(document.getElementById('render'));
+  renderer.onFrame(({ delta }) => {
+    if (settings.autorotate && renderer) {
+      renderer.scene.rotation.y += delta * settings.rotateSpeed * Math.PI / 180;
+    }
+  });
+  renderer.start();
+  applyCanvasEffects(renderer);
+}
+
+async function spawn(kind, id, index) {
+  const { namespace, name } = parseId(id);
+  const r = getRenderer();
+  let obj;
+  if (kind === 'block') {
+    const blockstate = await MineRender.BlockStates.get(
+      MineRender.AssetKey.parse('blockstates', namespace + ':' + name)
+    );
+    if (!blockstate) throw new Error('Blockstate introuvable : ' + id);
+    obj = await r.scene.addBlock(blockstate);
+  } else if (kind === 'entity') {
+    const model = await MineRender.Entities.getEntity(new MineRender.BasicAssetKey(namespace, name));
+    if (!model) throw new Error('Entité introuvable : ' + id);
+    obj = await r.scene.addEntity(model);
+  } else {
+    const model = await MineRender.Models.getMerged(
+      MineRender.AssetKey.parse('models', namespace + ':item/' + name)
+    );
+    if (!model) throw new Error('Modèle introuvable : ' + id);
+    obj = await r.scene.addModel(model, { displayPosition: MineRender.DisplayPosition.GUI });
+  }
+  obj.visible = state.layers[kind] !== false;
+  const x = (index % 5) * 20 - 40;
+  const z = Math.floor(index / 5) * 20 - 20;
+  if (obj.setPosition) obj.setPosition(obj.getPosition().set(x, 0, z));
+  return obj;
+}
+
+function getRenderer() {
+  if (!renderer) createRenderer();
+  return renderer;
+}
+
+async function rebuild() {
+  if (rebuilding) return;
+  rebuilding = true;
+  try {
+    if (renderer) {
+      renderer.dispose();
+      renderer = null;
+    }
+    createRenderer();
+    for (let index = 0; index < state.objects.length; index++) {
+      const entry = state.objects[index];
+      entry.obj = await spawn(entry.kind, entry.id, index);
+    }
+    setStatus('Affichage appliqué.');
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    rebuilding = false;
+  }
+}
+
+function renderObjectList() {
+  const container = document.getElementById('objects');
+  container.textContent = '';
+  state.objects.forEach((entry, index) => {
+    const line = document.createElement('div');
+    line.className = 'obj';
+    const label = document.createElement('span');
+    label.textContent = entry.kind + ' ' + entry.id;
+    const remove = document.createElement('button');
+    remove.textContent = '×';
+    remove.className = 'danger';
+    remove.addEventListener('click', () => {
+      if (entry.obj && entry.obj.removeFromScene) entry.obj.removeFromScene();
+      state.objects.splice(index, 1);
+      renderObjectList();
+    });
+    line.appendChild(label);
+    line.appendChild(remove);
+    container.appendChild(line);
+  });
+}
+
+function clearScene() {
+  state.objects.forEach((entry) => {
+    if (entry.obj && entry.obj.removeFromScene) entry.obj.removeFromScene();
+  });
+  state.objects = [];
+  renderObjectList();
+}
+
+function shareUrl() {
+  const params = new URLSearchParams();
+  state.modRows.forEach((row) => {
+    const url = row.urlInput.value.trim();
+    if (url) params.append('m', url);
+  });
+  const keys = { item: 'i', block: 'b', entity: 'e' };
+  for (const kind of ['item', 'block', 'entity']) {
+    const ids = state.objects.filter((o) => o.kind === kind).map((o) => o.id);
+    if (ids.length) params.set(keys[kind], ids.join(','));
+  }
+  if (document.body.classList.contains('embed')) params.set('embed', '1');
+  return location.origin + location.pathname + '?' + params.toString();
+}
+
+function bindLiveSetting(id, key, parse) {
+  document.getElementById(id).addEventListener('change', (event) => {
+    settings[key] = parse ? parse(event.target) : event.target.checked;
+    if (key === 'bg' || key === 'shadow') {
+      if (renderer) applyCanvasEffects(renderer);
+    }
+  });
+}
+
+bindLiveSetting('bg', 'bg', (el) => el.value);
+bindLiveSetting('shadow', 'shadow');
+bindLiveSetting('autorotate', 'autorotate');
+document.getElementById('rotateSpeed').addEventListener('change', (event) => {
+  settings.rotateSpeed = Number(event.target.value) || 0;
+});
+
+['grid', 'axes', 'pixelRatio'].forEach((id) => {
+  document.getElementById(id).addEventListener('change', (event) => {
+    settings[id] = id === 'pixelRatio' ? Number(event.target.value) : event.target.checked;
+    rebuild();
+  });
+});
+
+[['viewIso', 'iso'], ['viewFront', 'front'], ['viewTop', 'top']].forEach(([id, view]) => {
+  document.getElementById(id).addEventListener('click', () => {
+    settings.position = VIEWS[view].position;
+    settings.target = VIEWS[view].target;
+    rebuild();
+  });
+});
+
+[['layerItem', 'item'], ['layerBlock', 'block'], ['layerEntity', 'entity']].forEach(([id, kind]) => {
+  document.getElementById(id).addEventListener('change', (event) => {
+    state.layers[kind] = event.target.checked;
+    state.objects.forEach((entry) => {
+      if (entry.obj && entry.kind === kind) entry.obj.visible = state.layers[kind];
+    });
+  });
+});
+
+document.getElementById('addMod').addEventListener('click', () => addModRow('', ''));
+document.getElementById('loadMods').addEventListener('click', () => {
+  loadMods().catch((error) => setStatus(error.message, true));
+});
+document.getElementById('addObject').addEventListener('click', async () => {
+  const kind = document.getElementById('kind').value;
+  const id = document.getElementById('assetId').value.trim();
+  if (!id) return setStatus('Entre un identifiant d\'objet.', true);
+  const entry = { kind, id, obj: null };
+  state.objects.push(entry);
+  try {
+    entry.obj = await spawn(kind, id, state.objects.length - 1);
+    renderObjectList();
+    setStatus('Ajouté : ' + id);
+  } catch (error) {
+    state.objects.pop();
+    setStatus(error.message, true);
+  }
+});
+document.getElementById('clearScene').addEventListener('click', clearScene);
+document.getElementById('share').addEventListener('click', () => {
+  const url = shareUrl();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url)
+      .then(() => setStatus('Lien copié.'))
+      .catch(() => setStatus(url));
+  } else {
+    setStatus(url);
+  }
+});
+
+MineRender.AssetLoader.setVersion('1.18.2');
+addModRow('Create Fabric', DEFAULT_MOD_URL);
+
+(async () => {
+  const params = new URLSearchParams(location.search);
+  if (params.has('embed')) document.body.classList.add('embed');
+  const mods = params.getAll('m');
+  if (mods.length) {
+    clearModRows();
+    mods.forEach((url, index) => addModRow('Mod ' + (index + 1), url));
+    await loadMods();
+  }
+  const keys = { i: 'item', b: 'block', e: 'entity' };
+  for (const param of ['i', 'b', 'e']) {
+    const ids = params.get(param);
+    if (ids) {
+      for (const id of ids.split(',')) {
+        const kind = keys[param];
+        const entry = { kind, id, obj: null };
+        state.objects.push(entry);
+        entry.obj = await spawn(kind, id, state.objects.length - 1);
+      }
+    }
+  }
+  renderObjectList();
+  if (!renderer) createRenderer();
+  if (!mods.length && !params.get('i') && !params.get('b') && !params.get('e')) {
+    setStatus('Choisis un ou plusieurs mods, puis ajoute des objets à la scène.');
+  }
+})().catch((error) => setStatus(error.message, true));
+</script>
+</body>
+</html>

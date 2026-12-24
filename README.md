@@ -1,42 +1,20 @@
-# MineRender V2
+# MineRender Studio
 
-A TypeScript library for rendering Minecraft skins, models, blocks, entities, and worlds.
-This monorepo contains the `minerender` package, demo pages, and examples.
-V2 is in beta; see [ROADMAP.md](./ROADMAP.md) for progress and remaining work.
-Live examples: [minerender.org](https://minerender.org/).
-API reference: [docs.minerender.org](https://docs.minerender.org/).
+Site autonome (un seul `index.html`) pour visualiser des items, blocs et entités Minecraft en 3D, avec chargement de **plusieurs mods** via leurs JAR (URL HTTPS avec CORS `*`) et un **mode embed** sans interface.
 
-## Develop locally
+## Utilisation
 
-Use Node.js 22.12+ and Yarn 4.5.3 through Corepack. Run these commands from the repository root:
+- Ouvre `index.html` via un hébergement statique (Neocities, GitHub Pages…).
+- Section **Mods** : ajoute un ou plusieurs mods (nom + URL du JAR), puis « Charger les mods ». L'URL Create Fabric est pré-remplie (Modrinth, version exacte utilisée par Create:Astral).
+- Section **Objets** : choisis Item/Block/Entity, colle un ID (`create:brass_ingot`, `create:brass_block`, `minecraft:creeper`…), puis « Ajouter ». Les cases Items/Blocs/Entités masquent chaque couche. La liste permet de supprimer un objet.
+- Section **Affichage** : couleur de fond, ombre portée, autorotation + vitesse, grille, axes, pixel ratio, vues caméra (iso/face/haut).
 
-```sh
-corepack enable
-yarn install --immutable
-yarn build
-```
+## Mode embed
 
-Choose a workspace to work on:
+Ajoute `?embed=1` à l'URL pour masquer l'interface et n'afficher que la scène. Le bouton « Copier le lien de la scène » génère une URL avec les mods (`m`), les objets (`i`, `b`, `e`) et `embed=1`, réutilisable en iframe sur un wiki.
 
-| Workspace | Purpose | Development command |
-|---|---|---|
-| [packages/minerender](./packages/minerender) | Public library | `yarn build:watch` |
-| [apps/web](./apps/web) | Demo and manual test pages | `yarn dev:web` |
-| [apps/site](./apps/site) | V2 website with live examples and docs | `yarn dev:site` |
-| [apps/embed](./apps/embed) | Scene-driven iframe embed page | `yarn dev:embed` |
-| [apps/api](./apps/api) | HTTP rendering service for scene documents | `yarn build:api && yarn start:api` |
-| [examples/vite](./examples/vite) | Vue/Vite example | `yarn dev:vite` |
-| [examples/script-tag](./examples/script-tag) | Plain HTML example | `yarn dev:script-tag` |
+## Notes
 
-The `dev:*` commands build the library before starting their server.
-Run `yarn typecheck` and `yarn test` to check your changes.
-
-## API documentation
-
-Run `yarn doc` to build the API reference into `packages/minerender/docs/`, or
-`yarn doc:dev` for a live preview. Hand-written pages live in `packages/minerender/reference/`.
-
-See [AGENTS.md](./AGENTS.md) for architecture, contributor conventions, and publishing instructions.
-
-## Credits
-- [Andre601](https://github.com/Andre601) for the V2 logo
+- Minecraft vanilla figé en 1.18.2 (`AssetLoader.setVersion`).
+- Le bundle MineRender V2 est chargé depuis unpkg.
+- Le rendu WebGL nécessite un navigateur récent (`AbortSignal.any` : Chrome/Edge 116+, Firefox 124+, Safari 17.4+).
