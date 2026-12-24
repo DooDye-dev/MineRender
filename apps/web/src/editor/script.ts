@@ -668,6 +668,9 @@ async function start(): Promise<void> {
             const selectedRoot = currentObject()?.root;
             const position = selectedRoot ? selectedRoot.position.clone() : renderer.orbitControls!.target.clone();
             if (selectedRoot) position.x += Math.max(16, new Box3().setFromObject(selectedRoot).getSize(new Vector3()).x + 4);
+            if (element<HTMLInputElement>("align-grid").checked) {
+                position.set(Math.round(position.x / 16) * 16, Math.round(position.y / 16) * 16, Math.round(position.z / 16) * 16);
+            }
             const base = { id: crypto.randomUUID(), name: type === "skin" ? "Player" : asset.split(":").pop() || "GUI text", position: position.toArray() as [number, number, number] };
             let definition: SceneObjectDefinition;
             if (type === "skin") definition = { ...base, type, ...(asset ? { skin: asset } : {}) };
@@ -685,6 +688,9 @@ async function start(): Promise<void> {
         copy.name = `${definition.name ?? definition.id} copy`;
         copy.position = [...(copy.position ?? [0, 0, 0])];
         copy.position[0] += 16;
+        if (element<HTMLInputElement>("align-grid").checked) {
+            copy.position = copy.position.map(value => Math.round(value / 16) * 16) as [number, number, number];
+        }
         await appendObjects([copy]);
     }); });
     function removeSelected(): void {
@@ -749,12 +755,15 @@ async function start(): Promise<void> {
         document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     }
     element("transform-space").addEventListener("change", event => transform.setSpace((event.target as HTMLSelectElement).value as "world" | "local"));
-    element("snap").addEventListener("change", event => {
-        const enabled = (event.target as HTMLInputElement).checked;
-        transform.setTranslationSnap(enabled ? 16 : null);
-        transform.setRotationSnap(enabled ? Math.PI / 12 : null);
-        transform.setScaleSnap(enabled ? 0.25 : null);
-    });
+    function updateSnapping(): void {
+        const snap = element<HTMLInputElement>("snap").checked;
+        const align = element<HTMLInputElement>("align-grid").checked;
+        transform.setTranslationSnap(snap || align ? 16 : null);
+        transform.setRotationSnap(snap ? Math.PI / 12 : null);
+        transform.setScaleSnap(snap ? 0.25 : null);
+    }
+    element("snap").addEventListener("change", updateSnapping);
+    element("align-grid").addEventListener("change", updateSnapping);
     transform.addEventListener("dragging-changed", event => { renderer.controls!.enabled = !event.value; });
     transform.addEventListener("objectChange", captureTransform);
     transform.addEventListener("mouseUp", () => { captureTransform(); remember(); });
