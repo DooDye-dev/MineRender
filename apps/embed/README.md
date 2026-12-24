@@ -63,3 +63,12 @@ The equivalent workspace command is `yarn workspace @minerender/embed test:brows
 [`wrangler.jsonc`](./wrangler.jsonc). Both commands run from the repository root.
 To change the host used by the editor's **Copy embed**, set `EMBED_URL` when building
 or starting the web workspace.
+
+## Standalone HTML
+
+`yarn workspace @minerender/embed build:standalone` generates `embed-standalone.html`,
+a single self-contained file with the embed app JavaScript inlined (MineRender and
+three.js included) and the existing inline styles. Upload only this file to a static
+host, then iframe its URL. Scene sources, `mods`, and view parameters work exactly as
+in the hosted embed app; Minecraft vanilla assets and mod JARs are fetched from their
+URLs at runtime.
