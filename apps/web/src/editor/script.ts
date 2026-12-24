@@ -294,6 +294,14 @@ async function start(): Promise<void> {
     function captureTransform(): void {
         const definition = selected(), current = currentObject();
         if (!definition || !current) return;
+        if (element<HTMLInputElement>("align-grid").checked) {
+            const p = current.root.position;
+            p.set(
+                Math.round(p.x / 16) * 16 + 8,
+                Math.round(p.y / 16) * 16 + 8,
+                Math.round(p.z / 16) * 16 + 8
+            );
+        }
         definition.position = current.root.position.toArray() as [number, number, number];
         definition.rotation = [current.root.rotation.x, current.root.rotation.y, current.root.rotation.z];
         definition.scale = current.root.scale.toArray() as [number, number, number];
@@ -768,23 +776,8 @@ async function start(): Promise<void> {
     element("snap").addEventListener("change", updateSnapping);
     transform.addEventListener("dragging-changed", event => { renderer.controls!.enabled = !event.value; });
     transform.addEventListener("objectChange", captureTransform);
-    transform.addEventListener("mouseUp", () => {
-        if (element<HTMLInputElement>("align-grid").checked && transform.mode === "translate") {
-            const current = currentObject();
-            if (current) {
-                const p = current.root.position;
-                p.set(
-                    Math.round(p.x / 16) * 16 + 8,
-                    Math.round(p.y / 16) * 16 + 8,
-                    Math.round(p.z / 16) * 16 + 8
-                );
-                transform.detach();
-                transform.attach(current.root);
-            }
-        }
-        captureTransform();
-        remember();
-    });
+    transform.addEventListener("mouseUp", () => { captureTransform(); remember(); });
+    element("align-grid").addEventListener("change", () => { captureTransform(); remember(); });
 
     const raycaster = new Raycaster();
     let pointerStart: { x: number; y: number; transforming: boolean } | undefined;
